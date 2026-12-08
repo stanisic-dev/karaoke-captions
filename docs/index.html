@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>karaoke-captions — word-by-word captions with SRT, WebVTT and ASS export</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Word-by-word karaoke captions from word timestamps, drawn on a canvas and exported to SRT, WebVTT and ASS. Runs in your browser on synthetic timings.">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+    --accent: #0969da; --gold: #9a6700; --good: #1a7f37; --bad: #cf222e; --track: #e6eaef;
+  }
+  :root[data-theme="dark"] { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #151b23; --accent: #4493f8; --gold: #d29922; --good: #3fb950; --bad: #f85149; --track: #21262d; }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; max-width: 820px; }
+  a { color: var(--accent); }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .bar .sp { flex: 1 1 0; }
+  button { height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button svg { width: 16px; height: 16px; flex: none; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 92px; justify-content: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; height: 34px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--soft); color: var(--accent); font-weight: 600; }
+  button.toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--soft); }
+  .stage { position: relative; border-radius: 8px; overflow: hidden; background: #0b1020; }
+  canvas#film { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  .scrub { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; }
+  .scrub output { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); white-space: nowrap; min-width: 108px; text-align: right; }
+  canvas#timeline { display: block; flex: 1 1 0; min-width: 0; width: 100%; height: 44px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); cursor: pointer; touch-action: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; background: var(--soft); padding: 12px; min-width: 0; }
+  .panel h2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; }
+  .panel h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  textarea { width: 100%; height: 300px; resize: vertical; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); padding: 10px; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; overflow: auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  #toast { font-size: 13px; color: var(--good); min-height: 20px; }
+  #toast.err { color: var(--bad); }
+  dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  dl.kv dt { color: var(--muted); }
+  dl.kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  ol.now { margin: 12px 0 0; padding-left: 22px; font-size: 14px; }
+  ol.now li { padding: 2px 0; }
+  ol.now li.cur { color: var(--gold); font-weight: 600; }
+  ol.now li.done { color: var(--fg); }
+  ol.now li.next { color: var(--muted); }
+  #status { font-size: 13px; color: var(--muted); min-height: 20px; }
+  #status.err { color: var(--bad); }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    main { padding: 22px 12px 40px; } h1 { font-size: 23px; }
+    .bar .sp { display: none; } .seg { width: 100%; } .seg button { flex: 1 1 0; justify-content: center; padding: 0 6px; }
+    textarea { height: 220px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>karaoke-captions</h1>
+  <p class="lead">Word timestamps in, karaoke captions out. The current word lights up gold, spoken words stay white, the rest wait dimmed.
+  The same caption blocks export to SRT, WebVTT and ASS with <code>\k</code> tags. The timings here are synthetic (generated from text with a
+  words-per-second model) and there is no audio. Everything runs in your browser with the
+  <a href="https://github.com/stanisic-dev/karaoke-captions">library</a>.</p>
+
+  <div class="bar">
+    <button id="play" class="primary" type="button" aria-label="Play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M4 2.5v11l9-5.5z"/></svg><span>Play</span></button>
+    <button id="restart" type="button" aria-label="Back to the start"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.5h1.6v11H3zM14 2.8v10.4L6.2 8z"/></svg><span>Start</span></button>
+    <div class="seg" role="group" aria-label="Sample input">
+      <button type="button" data-sample="promo" aria-pressed="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 2h2v12H7zM3 5h2v6H3zm8-1h2v8h-2z"/></svg><span>Promo · ElevenLabs</span></button>
+      <button type="button" data-sample="explainer" aria-pressed="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3h12v1.6H2zm0 4h9v1.6H2zm0 4h12v1.6H2z"/></svg><span>Explainer · Whisper</span></button>
+    </div>
+    <span class="sp"></span>
+    <button id="pill" class="toggle" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 4h8a4 4 0 0 1 0 8H4a4 4 0 0 1 0-8zm0 1.6a2.4 2.4 0 0 0 0 4.8h8a2.4 2.4 0 0 0 0-4.8z"/></svg><span>Pill</span></button>
+    <button id="sweep" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3h7v10H2zm8.5 0H14v10h-3.5z" opacity=".55"/><path d="M2 3h7v10H2z"/></svg><span>Sweep</span></button>
+    <button id="theme" type="button" aria-label="Toggle theme"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5v11a5.5 5.5 0 0 1 0-11z"/></svg><span>Theme</span></button>
+  </div>
+
+  <div class="stage"><canvas id="film" width="1280" height="720" aria-label="Video frame with karaoke captions"></canvas></div>
+  <div class="scrub">
+    <canvas id="timeline" aria-label="Timeline: click or drag to seek" tabindex="0"></canvas>
+    <output id="clock">0:00.0 / 0:00.0</output>
+  </div>
+  <div class="legend">
+    <span><i style="background:#ffc857"></i>current word</span>
+    <span><i style="background:#ffffff"></i>spoken</span>
+    <span><i style="background:rgba(255,255,255,.45)"></i>upcoming</span>
+    <span>Timeline: one band per caption block, one tick per word. Arrow keys step 1 s.</span>
+  </div>
+  <div id="status">Loading samples…</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2><span>Export</span>
+        <span class="seg" role="group" aria-label="Export format">
+          <button type="button" data-fmt="srt" aria-pressed="true"><span>SRT</span></button>
+          <button type="button" data-fmt="vtt" aria-pressed="false"><span>WebVTT</span></button>
+          <button type="button" data-fmt="ass" aria-pressed="false"><span>ASS</span></button>
+        </span>
+      </h2>
+      <textarea id="out" readonly spellcheck="false" aria-label="Exported subtitles"></textarea>
+      <div class="row">
+        <button id="copy" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h7.5A1.5 1.5 0 0 1 14 3v8.5h-1.5V3H5zM2 5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 11 5v8.5A1.5 1.5 0 0 1 9.5 15h-6A1.5 1.5 0 0 1 2 13.5zm1.5 0v8.5h6V5z"/></svg><span>Copy</span></button>
+        <button id="download" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.2 1.5h1.6v7.2l2.6-2.6 1.1 1.1L8 11.7 3.5 7.2l1.1-1.1 2.6 2.6zM2 12.5h12V14H2z"/></svg><span>Download</span></button>
+        <span id="toast" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <h2><span>Now on screen</span><small id="blockNo"></small></h2>
+      <dl class="kv" id="stats"></dl>
+      <ol class="now" id="now"></ol>
+    </div>
+  </div>
+
+  <footer>Sample inputs: <code>docs/samples/*.json</code>, written by <code>tools/make-samples.ts</code> in the ElevenLabs alignment and Whisper JSON formats from a seeded words-per-second model. No audio, no voices, no backend.</footer>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
