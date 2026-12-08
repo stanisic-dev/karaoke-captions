@@ -1,0 +1,43 @@
+{
+  "segments": [
+    {
+      "text": " ¿Qué tal? Café & crème — fine.",
+      "words": [
+        { "word": " ¿", "start": 0.48, "end": 0.48 },
+        { "word": "Qué", "start": 0.5, "end": 0.71 },
+        { "word": " tal", "start": 0.7, "end": 0.95 },
+        { "word": "?", "start": 0.95, "end": 0.95 },
+        { "word": " Café", "start": 1.6, "end": 1.9 },
+        { "word": " &", "start": 1.95, "end": 2.0 },
+        { "word": " crème", "start": 2.02, "end": 2.4 },
+        { "word": " —", "start": 2.4, "end": 2.45 },
+        { "word": " fine.", "start": 2.5, "end": 2.5 }
+      ]
+    },
+    {
+      "text": " Every video gets captions, word by word, with <tags> and {braces}.",
+      "words": [
+        { "word": " Every", "start": 3.4, "end": 3.7 },
+        { "word": " video", "start": 3.72, "end": 4.05 },
+        { "word": " gets", "start": 4.1, "end": 4.32 },
+        { "word": " captions,", "start": 4.35, "end": 4.9 },
+        { "word": " word", "start": 5.05, "end": 5.3 },
+        { "word": " by", "start": 5.32, "end": 5.45 },
+        { "word": " word,", "start": 5.47, "end": 5.8 },
+        { "word": " with", "start": 6.7, "end": 6.9 },
+        { "word": " <tags>", "start": 6.92, "end": 7.3 },
+        { "word": " and", "start": 7.32, "end": 7.45 },
+        { "word": " {braces}.", "start": 7.47, "end": 8.0 }
+      ]
+    },
+    {
+      "words": [
+        { "word": " Long", "start": 3725.123, "end": 3725.5 },
+        { "word": " after", "start": 3725.5, "end": 3725.9 },
+        { "word": " the", "start": 3725.85, "end": 3726.0 },
+        { "word": " hour", "start": 3726.0, "end": 3726.4 },
+        { "word": " mark", "start": 3726.4, "end": 3726.4 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+1
+00:00:00,480 --> 00:00:01,550
+¿Qué tal?
+
+2
+00:00:01,600 --> 00:00:03,140
+Café & crème — fine.
+
+3
+00:00:03,400 --> 00:00:06,400
+Every video gets
+captions, word by word,
+
+4
+00:00:06,700 --> 00:00:08,600
+with <tags>
+and {braces}.
+
+5
+01:02:05,123 --> 01:02:07,040
+Long after the hour mark

@@ -1,0 +1,31 @@
+{
+  "name": "karaoke-captions",
+  "version": "0.1.0",
+  "description": "Word-by-word karaoke captions from word timestamps: normalise ElevenLabs and Whisper alignments, break lines by width and time, karaoke state at any time, SRT / WebVTT / ASS (\\k) export and a canvas renderer. Zero runtime dependencies.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/*.test.js\"",
+    "coverage": "tsc -p tsconfig.test.json && node --test --experimental-test-coverage --test-coverage-exclude=\"dist-test/test/**\" --test-coverage-exclude=\"dist-test/tools/**\" \"dist-test/test/*.test.js\"",
+    "samples": "tsc -p tsconfig.test.json && node dist-test/tools/make-samples.js",
+    "golden": "tsc -p tsconfig.test.json && node dist-test/tools/make-golden.js",
+    "demo": "npm run build && rm -rf docs/lib && mkdir -p docs/lib && cp dist/*.js docs/lib/",
+    "check:docs": "tsc -p tsconfig.test.json && node tools/check-docs.mjs"
+  },
+  "keywords": ["captions", "subtitles", "karaoke", "srt", "webvtt", "ass", "elevenlabs", "whisper", "word-timestamps", "canvas"],
+  "author": "Stanišić (stanisic-dev)",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  },
+  "homepage": "https://stanisic-dev.github.io/karaoke-captions/",
+  "repository": { "type": "git", "url": "https://github.com/stanisic-dev/karaoke-captions.git" }
+}
