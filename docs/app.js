@@ -66,7 +66,10 @@ function background(ctx, t) {
   ctx.restore();
   // corner label, like a lower third
   ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-  ctx.font = fontString(18, { fontWeight: 600 });
+  // keep the label readable when the 1280 px film is shown phone-sized (at least ~10 css px)
+  const shown = ctx.canvas.clientWidth || W;
+  const label = Math.min(44, Math.max(18, Math.round((10 * W) / shown)));
+  ctx.font = fontString(label, { fontWeight: 600 });
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
   ctx.fillText(`SAMPLE · ${SAMPLES[state.sample].name.toUpperCase()}`, 36, 32);
