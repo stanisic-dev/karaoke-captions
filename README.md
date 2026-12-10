@@ -1,13 +1,36 @@
+<!-- karaoke-captions · README styled per stanisic-dev README-STYLE.md -->
+<p align="center">
+  <a href="https://stanisic-dev.github.io/karaoke-captions/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-light.png">
+      <img alt="karaoke-captions — Word-by-word captions: SRT, VTT, ASS" src="docs/media/banner-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev/karaoke-captions/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/stanisic-dev/karaoke-captions/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/karaoke-captions/commits/main"><img alt="Version" src="https://img.shields.io/badge/version-0.1.0-ff8a3d?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/karaoke-captions"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white"></a>
+  <a href="https://stanisic-dev.github.io/karaoke-captions/"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-ff5a1f?style=flat-square&logo=googlechrome&logoColor=white"></a>
+</p>
+
 # karaoke-captions
 
-[![CI](https://github.com/stanisic-dev/karaoke-captions/actions/workflows/ci.yml/badge.svg)](https://github.com/stanisic-dev/karaoke-captions/actions/workflows/ci.yml)
+**Word-by-word captions: SRT, VTT, ASS**
 
 Word-by-word karaoke captions from word timestamps. You give it the timings a voice engine or a speech recogniser
 returns (ElevenLabs character alignment or Whisper word JSON), and it gives you caption blocks with balanced lines,
 the karaoke state of every word at any moment, SRT, WebVTT and ASS files, and a canvas renderer that draws the
 current word in gold, spoken words in white and upcoming words dimmed. TypeScript, zero runtime dependencies.
 
-**Live demo:** https://stanisic-dev.github.io/karaoke-captions/ — a generated 16:9 "video" with captions lighting up
+<p align="center">
+  <a href="https://stanisic-dev.github.io/karaoke-captions/"><img alt="Open the live demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Live%20demo-stanisic--dev.github.io%2Fkaraoke--captions-ff5a1f?style=for-the-badge"></a>
+</p>
+
+A generated 16:9 "video" with captions lighting up
 word by word, play/pause and scrubbing, and the SRT / WebVTT / ASS export next to it with copy and download.
 
 ![demo](docs/demo.png)
@@ -103,6 +126,50 @@ WebVTT / ASS strings, and the renderer on a fake canvas that records what was dr
 tricky input (Spanish and French, `¿…?`, `&`, `—`, `<tags>`, `{braces}`, a timestamp past one hour) and the three
 files it must produce byte for byte.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  EL["ElevenLabs alignment"] --> N["normalize.ts"]
+  WH["Whisper JSON"] --> N
+  N --> LY["layout.ts<br/>blocks + balanced lines"]
+  LY --> K["karaoke.ts<br/>state at time t"]
+  LY --> EX["export.ts<br/>SRT · VTT · ASS"]
+  K --> RE["render.ts<br/>canvas"]
+```
+
+
+## Tech stack
+
+- TypeScript 5 (strict), no runtime dependencies
+- Canvas 2D renderer with real font measuring
+- `node:test` with golden files
+- GitHub Actions, GitHub Pages demo
+
+
+## Project structure
+
+```text
+package.json
+src/export.ts
+src/index.ts
+src/karaoke.ts
+src/layout.ts
+src/normalize.ts
+src/render.ts
+src/synth.ts
+test/export.test.ts
+test/karaoke.test.ts
+test/layout.test.ts
+test/normalize.test.ts
+test/render.test.ts
+test/synth.test.ts
+tools/check-docs.mjs
+tools/make-golden.ts
+tools/make-samples.ts
+docs/            the browser demo, served by GitHub Pages
+```
+
 ## Limits
 
 - Line breaking is a heuristic for languages that separate words with spaces. Chinese or Japanese without spaces
@@ -116,6 +183,17 @@ files it must produce byte for byte.
 - The demo's timings are synthetic. Real speech has uneven pauses, which mostly makes the layout look better, not
   worse.
 
+## Contributing
+
+Issues and pull requests are welcome. Please keep changes small and run the tests before opening a PR; a bug report with a failing input is the most useful thing you can send me.
+
 ## License
 
 MIT
+
+---
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev"><img alt="stanisic-dev" src="docs/media/banner-mark.svg" width="28" height="28"></a><br>
+  <sub>Part of the <a href="https://github.com/stanisic-dev"><b>stanisic-dev</b></a> portfolio · built by Stanišić in Belgrade · <a href="mailto:stanisic.dev@gmail.com">stanisic.dev@gmail.com</a></sub>
+</p>
