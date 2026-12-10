@@ -138,14 +138,12 @@ flowchart LR
   K --> RE["render.ts<br/>canvas"]
 ```
 
-
 ## Tech stack
 
 - TypeScript 5 (strict), no runtime dependencies
 - Canvas 2D renderer with real font measuring
 - `node:test` with golden files
 - GitHub Actions, GitHub Pages demo
-
 
 ## Project structure
 
